@@ -38,7 +38,11 @@ add_library(tcMenu
         ../src/remote/BaseRemoteComponents.cpp
 )
 
-if (BUILD_FOR_STM32CUBE)
+if (BUILD_FOR_ZEPHYR_WEST)
+    target_compile_definitions(tcMenu
+            PUBLIC BUILD_FOR_ZEPHYR_WEST=1 IO_LOGGING_DEBUG=1 -D_DEFAULT_SOURCE
+    )
+elseif (BUILD_FOR_STM32CUBE)
     target_compile_definitions(tcMenu
             PUBLIC BUILD_FOR_STM32CUBE_CMAKE=1 IO_LOGGING_DEBUG=1
     )
@@ -61,7 +65,10 @@ target_link_libraries(tcMenu PUBLIC IoAbstraction TaskManagerIO tcUnicodeHelper)
 # only bring in pico libs when compiling for PicoSDK
 if(TARGET pico_stdlib AND TARGET pico_sync)
     message("Build is pico, adding libs")
-    target_link_libraries(TaskManagerIO PUBLIC pico_stdlib pico_sync)
+    target_link_libraries(tcMenu PUBLIC pico_stdlib pico_sync)
+elseif (TARGET zephyr_interface)
+    message("Build is zephyr adding zephyr_interface")
+    target_link_libraries(tcMenu PUBLIC zephyr_interface)
 endif()
 
 if (BUILD_NATIVE_TESTS)
